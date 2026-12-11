@@ -14,6 +14,7 @@ schema and demo data loaded. To connect your machine, see `TEAMMATE_SETUP.txt`.
 |---|---|
 | `migrations/` | Every schema or data change, in order. The CLI tracks which ones the live database already has. |
 | `migrations/20261005000000_initial_schema.sql` | Tables, leaderboard view, security rules |
+| `migrations/20261211000100_accounts_and_betting.sql` | Sign-up profiles, secure betting, admin creation/settlement, and points history |
 | `seed.sql` | Demo data (same players, events and bets as `mockData.js`). Only loaded into a brand-new database. |
 | `config.toml` | Supabase CLI settings, created by `supabase init` |
 
@@ -22,13 +23,42 @@ schema and demo data loaded. To connect your machine, see `TEAMMATE_SETUP.txt`.
 - `profiles`: players, with balance, year/major and points history
 - `events`: things you can bet on
 - `event_options`: the choices for each event (VT / UVA, Yes / No, ...)
-- `bets`: which player put how many points on which option
+- `bets`: each player's stake, the probability captured when they bet, and the result
+- `points_history`: balance snapshots for the points chart
 
 The `leaderboard` view ranks every profile by balance.
 
-Security: row level security is on for every table. Anyone can **read**, but
-nobody can **write** with the publishable key, so the website can't change
-data yet. Write rules get added together with sign-in.
+## Accounts and betting
+
+The new migration adds the basic account and betting features:
+
+- Supabase Auth creates a `profiles` row automatically. New accounts start
+  with 1,000 points and the `user` role.
+- `place_bet` checks the signed-in user, event deadline, and balance, then
+  deducts the stake and saves the selected probability in one transaction.
+- Event option probabilities are whole percentages that add up to 100. A
+  winning bet is paid using the saved probability, so later changes cannot
+  alter an existing bet.
+- `create_event` and `settle_event` are admin-only database functions.
+  Settlement pays winning bets and writes points-history snapshots.
+- Row Level Security keeps real bets private and prevents browser clients
+  from directly editing profiles, balances, events, or bets. The `jd` demo
+  bets remain readable when the app is in its signed-out demo mode.
+
+The browser uses only the publishable key. Never add a Supabase `service_role`
+or secret key to `.env.local` or frontend code.
+
+To promote an account, use the Supabase SQL editor as a trusted project
+operator (not from the app):
+
+```sql
+update public.profiles
+set role = 'admin'
+where username = 'your_username';
+```
+
+The profile username gets a short unique suffix during sign-up. Use the
+username shown in `profiles` for this one-time role change.
 
 ## How the frontend uses it
 
@@ -38,8 +68,14 @@ data yet. Write rules get added together with sign-in.
 - `src/data/DataProvider.jsx` loads everything once at startup. Components
   read it with `const { events, leaderboard, currentUser, myBetEventIds } = useData();`.
 
-There's no sign-in yet, so the seeded player `jd` is treated as "you"
-(`DEMO_USERNAME` in `api.js`).
+When no one is signed in, the seeded player `jd` is treated as the demo
+account. The adapter exports `signUp`, `signIn`, `signOut`, `placeBet`,
+`createEvent`, and `settleEvent` for pages to call. The current demo UI does
+not yet include login or admin screens.
+
+When an Auth session exists, the adapter loads that account's profile and
+private bets instead. Database functions enforce the write rules even when
+called directly.
 
 ## Changing the database
 
@@ -59,8 +95,21 @@ npx supabase db push --dry-run                         # shows what would run
 npx supabase db push
 ```
 
-Check with the team before `db push`. It changes the shared database for
-everyone. Commit the migration file in the same PR as the code that needs it.
+Test locally before pushing. Check with the team before `db push`; it changes
+the shared database for everyone. Commit the migration file in the same PR
+as the code that needs it.
+
+To apply and verify the migration against a local Supabase test database:
+
+```bash
+npx supabase start
+npx supabase db reset
+```
+
+`db reset` rebuilds the local database from every migration and then runs
+`seed.sql`. Try signing up a user, placing a bet before an event closes,
+and settling an expired event as an admin. Use `supabase start` without
+linking for local testing; do not use `db push` for this test.
 
 If someone did run a migration in the SQL Editor, mark it as applied so
 `db push` skips it:

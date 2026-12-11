@@ -31,19 +31,19 @@ from generate_series(1, 41) as n,
 
 insert into public.events (id, title, subtitle, category, tag, tag_color, starts_at, closes_at, volume) values
   (1, 'Hokies vs Cavaliers', 'Football · 3:30 PM', 'Football', 'LIVE', 'primary',
-    '2026-09-21 15:30 America/New_York', '2026-09-21 18:30 America/New_York', 48200),
+    now() - interval '1 hour', now() + interval '2 hours', 48200),
   (2, 'Trivia Night Pool', 'Squires · 7:00 PM', 'Campus', 'NEW', 'secondary',
-    '2026-09-24 19:00 America/New_York', '2026-09-24 19:00 America/New_York', 2140),
+    now(), now() + interval '3 days', 2140),
   (3, 'Hokies vs Hurricanes', 'Basketball · 6:00 PM', 'Basketball', 'CLOSING SOON', 'accent',
-    '2026-09-28 18:00 America/New_York', '2026-09-28 18:00 America/New_York', 5120),
+    now(), now() + interval '4 days', 5120),
   (4, 'Homecoming King or Queen', 'Campus Vote · 11:59 PM', 'Campus', 'TRENDING', 'accent',
-    '2026-09-26 23:59 America/New_York', '2026-09-26 23:59 America/New_York', 14750),
+    now(), now() + interval '5 days', 14750),
   (5, 'VT Esports League Finals', 'Team Ignite vs Vector · 9:00 PM', 'Esports', 'NEW', 'secondary',
-    '2026-09-30 21:00 America/New_York', '2026-09-30 21:00 America/New_York', 3980),
+    now(), now() + interval '6 days', 3980),
   (6, 'Snow Before Thanksgiving Break?', 'Campus Weather Market', 'Campus', 'TRENDING', 'primary',
-    '2026-11-26 00:00 America/New_York', '2026-11-26 00:00 America/New_York', 6310),
+    now(), now() + interval '10 days', 6310),
   (7, 'Hokies Make the ACC Championship?', 'Season-Long Market', 'Football', 'CLOSING SOON', 'accent',
-    '2026-11-30 23:59 America/New_York', '2026-11-30 23:59 America/New_York', 22100);
+    now(), now() + interval '15 days', 22100);
 
 -- The ids above were set by hand, so move the id counter past them.
 select setval(pg_get_serial_sequence('public.events', 'id'), (select max(id) from public.events));
@@ -68,9 +68,23 @@ insert into public.event_options (event_id, label, probability, change, prob_his
 -- ---------- Bets ----------
 
 -- JD's open bets: events 1, 4 and 6, matching myBetEventIds in the mock data.
-insert into public.bets (profile_id, option_id, amount)
-select p.id, o.id, b.amount
+insert into public.bets (profile_id, option_id, amount, probability)
+select p.id, o.id, b.amount, o.probability
 from (values (1, 'VT', 250), (4, 'Jordan M.', 100), (6, 'Yes', 75)) as b (event_id, label, amount)
 join public.event_options o on o.event_id = b.event_id and o.label = b.label
 cross join public.profiles p
 where p.username = 'jd';
+
+-- A fresh database runs this seed after migrations, so add the chart snapshots
+-- that the migration's one-time backfill would otherwise have missed.
+insert into public.points_history (profile_id, points, recorded_at)
+select
+  p.id,
+  h.points,
+  now() - ((cardinality(p.points_history) - h.position) * interval '1 day')
+from public.profiles p
+cross join lateral unnest(p.points_history) with ordinality as h(points, position)
+union all
+select p.id, p.balance, now()
+from public.profiles p
+where cardinality(p.points_history) = 0;
