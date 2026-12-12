@@ -55,6 +55,11 @@ export const leaderboard = [
   { rank: 3, initials: "SP", name: "Sam P.", detail: "Sophomore · CS", points: 16110, trend: "down" },
   { rank: 4, initials: "RC", name: "Rae C.", detail: "Senior · Marketing", points: 15860, trend: "up" },
   { rank: 5, initials: "JL", name: "Jordan L.", detail: "Junior · Biology", points: 14995, trend: "down" },
+    { rank: 6, initials: "HK", name: "Hokie8919", detail: "Sophomore · Biology", points: 14900, trend: "down" },
+  { rank: 7, initials: "HK", name: "Hokie7838", detail: "Junior · Finance", points: 14600, trend: "down" },
+  { rank: 8, initials: "HK", name: "Hokie6757", detail: "Senior · Mechanical Eng.", points: 14300, trend: "up" },
+  { rank: 9, initials: "HK", name: "Hokie5676", detail: "Freshman · Marketing", points: 14000, trend: "up" },
+  { rank: 10, initials: "HK", name: "Hokie4595", detail: "Sophomore · Psychology", points: 13700, trend: "up" },
 ];
 
 export const currentUser = {

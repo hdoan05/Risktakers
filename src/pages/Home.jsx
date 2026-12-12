@@ -20,7 +20,7 @@ export default function Home() {
         ))}
       </div>
 
-      <h2>Leaderboard (top 5)</h2>
+      <h2>Leaderboard (top 10)</h2>
       <LeaderboardTable />
 
     </div>
