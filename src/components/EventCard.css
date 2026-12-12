@@ -140,6 +140,59 @@
   color: #e0587f;
 }
 
+/* Bet form */
+
+.ev-bet-panel {
+  margin-top: 14px;
+  padding: 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+}
+
+.ev-bet-panel p {
+  margin: 0;
+}
+
+.ev-bet-panel label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 0.85rem;
+}
+
+.ev-bet-controls {
+  display: flex;
+  gap: 8px;
+}
+
+.ev-bet-controls input {
+  width: 90px;
+}
+
+.ev-bet-controls input,
+.ev-bet-controls button {
+  padding: 8px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  color: var(--color-text);
+  background-color: var(--color-bg);
+}
+
+.ev-bet-controls button {
+  border-color: var(--color-secondary);
+  color: var(--color-secondary);
+}
+
+.ev-bet-controls button:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+
+.ev-bet-message {
+  margin-top: 8px !important;
+  color: var(--color-secondary);
+  font-size: 0.85rem;
+}
+
 /* Footer */
 
 .ev-card-footer {

@@ -53,3 +53,117 @@ button {
 .accent-text {
   color: var(--color-accent);
 }
+
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 16px 24px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.app-nav,
+.account-controls,
+.account-signed-in {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.account-controls {
+  position: relative;
+}
+
+.account-balance {
+  padding: 6px 14px;
+  white-space: nowrap;
+}
+
+.account-menu summary {
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.account-form {
+  position: absolute;
+  z-index: 2;
+  top: calc(100% + 12px);
+  right: 0;
+  display: grid;
+  gap: 12px;
+  width: min(320px, calc(100vw - 32px));
+  padding: 18px;
+}
+
+.account-form h2,
+.account-form p {
+  margin: 0;
+}
+
+.account-form label {
+  display: grid;
+  gap: 5px;
+  font-size: 0.85rem;
+}
+
+.account-form input {
+  width: 100%;
+  padding: 8px;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  color: var(--color-text);
+  background-color: var(--color-bg);
+}
+
+.account-form button,
+.account-signed-in button {
+  padding: 8px 10px;
+  border: 1px solid var(--color-secondary);
+  border-radius: 6px;
+  color: var(--color-secondary);
+  background-color: transparent;
+}
+
+.account-form button:disabled,
+.account-signed-in button:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+
+.account-form .account-mode-button {
+  border-color: transparent;
+  color: var(--color-text-muted);
+}
+
+.account-notice {
+  margin: 8px 24px 0;
+  color: var(--color-text-muted);
+  text-align: right;
+}
+
+.account-demo-label {
+  white-space: nowrap;
+}
+
+@media (max-width: 760px) {
+  .app-header {
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 14px 16px;
+  }
+
+  .app-nav {
+    order: 3;
+    width: 100%;
+    justify-content: center;
+  }
+
+  .account-controls {
+    margin-left: auto;
+  }
+
+  .account-notice {
+    margin-right: 16px;
+  }
+}

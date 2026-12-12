@@ -6,7 +6,13 @@ vi.mock("../src/lib/supabase.js", () => ({
   supabase: { from: () => ({}) },
   supabaseConfigError: null,
 }));
-vi.mock("../src/data/api.js", () => ({ fetchAppData: vi.fn() }));
+vi.mock("../src/data/api.js", () => ({
+  fetchAppData: vi.fn(),
+  placeBet: vi.fn(),
+  signIn: vi.fn(),
+  signOut: vi.fn(),
+  signUp: vi.fn(),
+}));
 
 import { fetchAppData } from "../src/data/api.js";
 import { DataProvider } from "../src/data/DataProvider.jsx";

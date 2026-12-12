@@ -69,9 +69,9 @@ username shown in `profiles` for this one-time role change.
   read it with `const { events, leaderboard, currentUser, myBetEventIds } = useData();`.
 
 When no one is signed in, the seeded player `jd` is treated as the demo
-account. The adapter exports `signUp`, `signIn`, `signOut`, `placeBet`,
-`createEvent`, and `settleEvent` for pages to call. The current demo UI does
-not yet include login or admin screens.
+account. The header includes sign-up, sign-in, and sign-out controls, and
+selecting an open event option reveals the stake form. Admin event creation
+and settlement are available through the API, but do not yet have UI screens.
 
 When an Auth session exists, the adapter loads that account's profile and
 private bets instead. Database functions enforce the write rules even when

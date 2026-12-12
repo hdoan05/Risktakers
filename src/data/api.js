@@ -25,14 +25,17 @@ function toEvent(row) {
     month: monthFormat.format(startsAt).toUpperCase(),
     title: row.title,
     subtitle: row.subtitle,
+    status: row.status,
     tag: row.tag,
     tagColor: row.tag_color,
     category: row.category,
     closes: `Closes ${closesFormat.format(new Date(row.closes_at))}`,
+    closesAt: row.closes_at,
     volume: row.volume,
     options: row.event_options
       .sort((a, b) => a.sort_order - b.sort_order)
       .map((o) => ({
+        id: o.id,
         label: o.label,
         probability: o.probability,
         change: Number(o.change),
@@ -133,10 +136,11 @@ export async function settleEvent(eventId, winningOptionId) {
 // Loads everything the pages need, in the same shape as mockData.js.
 export async function fetchAppData() {
   const {
-    data: { user },
-    error: authError,
-  } = await supabase.auth.getUser();
-  if (authError) throw authError;
+    data: { session },
+    error: sessionError,
+  } = await supabase.auth.getSession();
+  if (sessionError) throw sessionError;
+  const user = session?.user ?? null;
 
   const userQuery = supabase
     .from("leaderboard")
@@ -145,7 +149,12 @@ export async function fetchAppData() {
     .single();
 
   const [eventRows, topRows, userRow] = await Promise.all([
-    run(supabase.from("events").select("*, event_options(*)").order("id")),
+    run(
+      supabase
+        .from("events")
+        .select("*, event_options!event_options_event_id_fkey(*)")
+        .order("id")
+    ),
     run(supabase.from("leaderboard").select("*").order("rank").limit(5)),
     run(userQuery),
   ]);
@@ -169,6 +178,7 @@ export async function fetchAppData() {
   return {
     events: eventRows.map(toEvent),
     leaderboard: topRows.map(toLeaderboardEntry),
+    isAuthenticated: Boolean(user),
     currentUser: toCurrentUser(
       userRow,
       historyRows.map((entry) => entry.points)
