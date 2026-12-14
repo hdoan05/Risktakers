@@ -139,7 +139,7 @@ src/
 │   └── mockData.js          # fallback demo data when Supabase isn't set up
 ├── components/              # shared UI: EventCard, LeaderboardTable, Sparkline
 └── pages/
-    ├── Home.jsx             # your current bets + top-5 leaderboard
+    ├── Home.jsx             # your current bets + top-10 leaderboard
     ├── Leaderboard.jsx      # full leaderboard table
     └── Events.jsx           # all events with category filter
 

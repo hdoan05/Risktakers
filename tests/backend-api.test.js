@@ -3,10 +3,12 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("../src/lib/supabase.js", () => ({
   supabase: {
     auth: {
+      getSession: vi.fn(),
       signUp: vi.fn(),
       signInWithPassword: vi.fn(),
       signOut: vi.fn(),
     },
+    from: vi.fn(),
     rpc: vi.fn(),
   },
 }));
@@ -14,6 +16,7 @@ vi.mock("../src/lib/supabase.js", () => ({
 import { supabase } from "../src/lib/supabase.js";
 import {
   createEvent,
+  fetchAppData,
   placeBet,
   settleEvent,
   signIn,
@@ -50,6 +53,69 @@ describe("backend API", () => {
       password: "password",
     });
     expect(supabase.auth.signOut).toHaveBeenCalledOnce();
+  });
+
+  it("loads ten ranked players for the leaderboard", async () => {
+    const leaderboardRows = Array.from({ length: 10 }, (_, index) => ({
+      id: `profile-${index + 1}`,
+      username: `player-${index + 1}`,
+      display_name: `Player ${index + 1}`,
+      initials: "PL",
+      detail: "Student",
+      points: 10000 - index * 100,
+      change_pct: 1,
+      rank: index + 1,
+    }));
+    const userRow = {
+      id: "demo-profile",
+      username: "jd",
+      display_name: "JD",
+      points: 2480,
+      change_pct: 12.4,
+      rank: 47,
+      points_history: [],
+    };
+    const queries = [];
+
+    supabase.auth.getSession.mockResolvedValue({
+      data: { session: null },
+      error: null,
+    });
+    supabase.from.mockImplementation((table) => {
+      const query = {
+        table,
+        limitValue: null,
+        isSingle: false,
+        select: () => query,
+        eq: () => query,
+        order: () => query,
+        limit: (value) => {
+          query.limitValue = value;
+          return query;
+        },
+        single: () => {
+          query.isSingle = true;
+          return query;
+        },
+        then: (resolve, reject) => {
+          let data = [];
+          if (table === "leaderboard") {
+            data = query.isSingle
+              ? userRow
+              : leaderboardRows.slice(0, query.limitValue);
+          }
+          return Promise.resolve({ data, error: null }).then(resolve, reject);
+        },
+      };
+      queries.push(query);
+      return query;
+    });
+
+    const data = await fetchAppData();
+    const rankedQuery = queries.find((query) => query.table === "leaderboard" && query.limitValue);
+
+    expect(rankedQuery.limitValue).toBe(10);
+    expect(data.leaderboard).toHaveLength(10);
   });
 
   it("places bets through the atomic database function", async () => {

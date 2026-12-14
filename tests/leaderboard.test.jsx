@@ -41,20 +41,26 @@ describe("BB-LEADER leaderboard display", () => {
     fetchAppData.mockReset();
   });
 
-  it("BB-LEADER-01 renders rows in rank order", async () => {
+  it("BB-LEADER-01 renders the top ten rows in rank order", async () => {
     const { container } = renderTable(makeAppData());
     await loaded();
     const names = bodyRows(container).map((row) => row.querySelectorAll("td")[1].textContent);
-    expect(names).toEqual(["Maya K.", "Derek T.", "Sam P.", "Rae C.", "Jordan L."]);
+    expect(names).toEqual([
+      "Maya K.", "Derek T.", "Sam P.", "Rae C.", "Jordan L.",
+      "Hokie8919", "Hokie7838", "Hokie6757", "Hokie8676", "Hokie1595",
+    ]);
     const ranks = bodyRows(container).map((row) => row.querySelector(".lb-rank").textContent);
-    expect(ranks).toEqual(["🥇1", "🥈2", "🥉3", "4", "5"]);
+    expect(ranks).toEqual(["🥇1", "🥈2", "🥉3", "4", "5", "6", "7", "8", "9", "10"]);
   });
 
   it("BB-LEADER-02 formats points with thousands separators", async () => {
     const { container } = renderTable(makeAppData());
     await loaded();
     const points = bodyRows(container).map((row) => row.querySelectorAll("td")[4].textContent);
-    expect(points).toEqual(["18,920", "17,405", "16,110", "15,860", "14,995"]);
+    expect(points).toEqual([
+      "18,920", "17,405", "16,110", "15,860", "14,995",
+      "14,900", "14,600", "14,300", "14,000", "13,700",
+    ]);
   });
 
   it("BB-LEADER-03 shows the current user's position and gap", async () => {
@@ -62,7 +68,7 @@ describe("BB-LEADER leaderboard display", () => {
     await loaded();
     expect(screen.getByText("JD")).toBeInTheDocument();
     expect(screen.getByText("You")).toBeInTheDocument();
-    expect(screen.getByText(/pts behind #5/)).toBeInTheDocument();
+    expect(screen.getByText(/pts behind #10/)).toBeInTheDocument();
     expect(screen.getByText("2,480")).toBeInTheDocument();
   });
 

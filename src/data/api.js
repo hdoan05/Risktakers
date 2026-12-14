@@ -155,7 +155,7 @@ export async function fetchAppData() {
         .select("*, event_options!event_options_event_id_fkey(*)")
         .order("id")
     ),
-    run(supabase.from("leaderboard").select("*").order("rank").limit(5)),
+    run(supabase.from("leaderboard").select("*").order("rank").limit(10)),
     run(userQuery),
   ]);
 
