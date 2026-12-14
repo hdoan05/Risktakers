@@ -31,7 +31,8 @@ Its URL is already in `.env.example`.
 
 To load data from the hosted database, get its publishable key from the
 project owner or the dashboard's **Connect** button / **Project Settings ->
-API Keys**, then add it to `.env.local`.
+API Keys**, then add it to `.env.local`. You need access to the Supabase
+project to retrieve the key; without access, use the local mock data.
 
 Do NOT use the "secret" or "service_role" key. It bypasses all security
 rules, and anything in the app gets sent to the browser.

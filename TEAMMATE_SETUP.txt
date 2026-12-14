@@ -34,7 +34,9 @@ Project URL: `https://ayjvparjsigngdqftgfq.supabase.co`
 
 The URL is pre-filled in `.env.example`. To use the hosted data, get the
 project's publishable key from its owner or the Supabase dashboard (**Connect**
-or **Project Settings -> API Keys**) and add it to `.env.local`.
+or **Project Settings -> API Keys**) and add it to .env.local. You need access
+to the Supabase project to retrieve the key. Without access, use the local
+mock data.
 
 Never use a `secret` or `service_role` key in the app. Those keys bypass
 database security rules. Without a publishable key, the app uses local mock
