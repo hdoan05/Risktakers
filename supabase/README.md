@@ -4,9 +4,12 @@ The app reads its data from a Supabase Postgres database. If Supabase isn't
 set up on your machine, it falls back to `src/data/mockData.js`, so you can
 always run the frontend without any of this.
 
-**Live project:** org **Clubhouse**, project ref `titmklynbrpqxrmisajp`
-(`https://titmklynbrpqxrmisajp.supabase.co`). It's already set up, with the
-schema and demo data loaded. To connect your machine, see `TEAMMATE_SETUP.txt`.
+**Hosted demo project:** `the-clubhouse-risk`, project ref
+`ayjvparjsigngdqftgfq`
+([Supabase dashboard](https://supabase.com/dashboard/project/ayjvparjsigngdqftgfq),
+URL `https://ayjvparjsigngdqftgfq.supabase.co`). Its schema and demo seed are
+loaded. The seed contains fictional sample accounts and bets, not data copied
+from the previous project. To connect your machine, see `TEAMMATE_SETUP.txt`.
 
 ## What's in here
 
@@ -88,7 +91,7 @@ From the project root:
 
 ```bash
 npx supabase login                                     # once per computer
-npx supabase link --project-ref titmklynbrpqxrmisajp   # once per clone
+npx supabase link --project-ref ayjvparjsigngdqftgfq   # once per clone
 npx supabase migration new describe_your_change
 #   -> write your SQL in the new file in supabase/migrations/
 npx supabase db push --dry-run                         # shows what would run

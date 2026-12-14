@@ -22,22 +22,22 @@ The new Supabase package needs Node 22 or newer. If you're on 20, run
 npm install matters this time: we added a new package (@supabase/supabase-js).
 
 
-2. GET ACCESS TO SUPABASE
+2. CONNECT TO THE DEMO DATABASE
 -------------------------
-Check your email for an invite to the "Clubhouse" organization on
-supabase.com and accept it. If you didn't get one, ask OkarinLe.
+The demo Supabase project is `the-clubhouse-risk`
+(project ref `ayjvparjsigngdqftgfq`) in the
+[Supabase dashboard](https://supabase.com/dashboard/project/ayjvparjsigngdqftgfq).
+Its URL is already in `.env.example`.
 
-Once you're in, open the project in the dashboard and click the "Connect"
-button at the top. It shows the two values you need:
-    - Project URL      https://titmklynbrpqxrmisajp.supabase.co
-    - Publishable key  (starts with sb_publishable_)
-The key is also under Project Settings -> API Keys.
+To load data from the hosted database, get its publishable key from the
+project owner or the dashboard's **Connect** button / **Project Settings ->
+API Keys**, then add it to `.env.local`.
 
 Do NOT use the "secret" or "service_role" key. It bypasses all security
 rules, and anything in the app gets sent to the browser.
 
-No dashboard access yet? Ask OkarinLe to send you the two values privately
-(e.g. a DM, not a public channel).
+Without a publishable key, the app uses local mock data; you can still run
+and explore the UI.
 
 
 3. CREATE YOUR .env.local FILE
@@ -46,9 +46,9 @@ In the The-Clubhouse folder:
 
     cp .env.example .env.local
 
-Open .env.local and fill in the two values:
+Open .env.local and add the publishable key:
 
-    VITE_SUPABASE_URL=https://xxxxxxxx.supabase.co
+    VITE_SUPABASE_URL=https://ayjvparjsigngdqftgfq.supabase.co
     VITE_SUPABASE_PUBLISHABLE_KEY=sb_publishable_xxxxxxxx
 
 .env.local is gitignored. Never commit it, and never paste the keys into

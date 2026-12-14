@@ -1,9 +1,10 @@
-THE CLUBHOUSE: BACKEND SETUP FOR TEAMMATES
+THE CLUBHOUSE: LOCAL SETUP FOR TEAMMATES
 ===========================================
 
 The app now loads its data (events, leaderboard, your bets) from a Supabase
-database instead of the hardcoded mockData.js. The database is already set
-up. You just need to connect your copy of the app to it.
+database when configured. The hosted demo project has the schema and sample
+data loaded. The app falls back to mockData.js if you do not have a
+publishable key.
 
 Step 1 is required: without npm install the app won't start. If you skip
 steps 2-4, the app still runs on the mock data.
@@ -25,22 +26,19 @@ The new Supabase package needs Node 22 or newer. If you're on 20, run
 npm install matters this time: we added a new package (@supabase/supabase-js).
 
 
-2. GET ACCESS TO SUPABASE
+2. CONNECT TO THE HOSTED DEMO (OPTIONAL)
 -------------------------
-Check your email for an invite to the "Clubhouse" organization on
-supabase.com and accept it. If you didn't get one, ask OkarinLe.
+Project: `the-clubhouse-risk`
+Project ref: `ayjvparjsigngdqftgfq`
+Project URL: `https://ayjvparjsigngdqftgfq.supabase.co`
 
-Once you're in, open the project in the dashboard and click the "Connect"
-button at the top. It shows the two values you need:
-    - Project URL      https://titmklynbrpqxrmisajp.supabase.co
-    - Publishable key  (starts with sb_publishable_)
-The key is also under Project Settings -> API Keys.
+The URL is pre-filled in `.env.example`. To use the hosted data, get the
+project's publishable key from its owner or the Supabase dashboard (**Connect**
+or **Project Settings -> API Keys**) and add it to `.env.local`.
 
-Do NOT use the "secret" or "service_role" key. It bypasses all security
-rules, and anything in the app gets sent to the browser.
-
-No dashboard access yet? Ask OkarinLe to send you the two values privately
-(e.g. a DM, not a public channel).
+Never use a `secret` or `service_role` key in the app. Those keys bypass
+database security rules. Without a publishable key, the app uses local mock
+data and needs no Supabase account.
 
 
 3. CREATE YOUR .env.local FILE
@@ -49,9 +47,9 @@ In the The-Clubhouse folder:
 
     cp .env.example .env.local
 
-Open .env.local and fill in the two values:
+Open .env.local and add the publishable key:
 
-    VITE_SUPABASE_URL=https://xxxxxxxx.supabase.co
+    VITE_SUPABASE_URL=https://ayjvparjsigngdqftgfq.supabase.co
     VITE_SUPABASE_PUBLISHABLE_KEY=sb_publishable_xxxxxxxx
 
 .env.local is gitignored. Never commit it, and never paste the keys into
@@ -84,9 +82,8 @@ RULES FOR WORKING WITH THE DATA
       import { useData } from "../data/DataProvider.jsx";
       const { events, leaderboard, currentUser, myBetEventIds } = useData();
 
-- The app is read-only for now. The database rejects changes from the
-  website until sign-in is added. There's no login yet, so the demo player
-  "JD" is treated as "you".
+- Signed-out users see the seeded demo player "JD". Signed-in users can place
+  bets through the database's secure betting function.
 
 - Don't change the database by clicking around in the Supabase dashboard,
   and never paste a migration into the SQL Editor. The CLI keeps track of
@@ -95,14 +92,14 @@ RULES FOR WORKING WITH THE DATA
   so it's reviewed in a PR and everyone ends up with the same database:
 
       npx supabase login
-      npx supabase link --project-ref titmklynbrpqxrmisajp
+      npx supabase link --project-ref ayjvparjsigngdqftgfq
       npx supabase migration new describe_your_change
         (write your SQL in the new file under supabase/migrations/)
       npx supabase db push --dry-run     (shows what would run)
       npx supabase db push
 
-  Check with the team before running db push. It changes the shared
-  database for everyone.
+  Check with the project owner before running db push. It changes the shared
+  demo database for everyone.
 
 - Editing supabase/seed.sql does NOT change the live database. The seed
   only runs when a database is created from scratch. To change the demo
